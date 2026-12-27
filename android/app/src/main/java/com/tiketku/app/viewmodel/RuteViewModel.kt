@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 class RuteViewModel : BaseViewModel() {
     private val repo = Graph.rute
     val list = MutableStateFlow(ListUi<Rute>())
+    val detail = MutableStateFlow(DetailUi<Rute>())
     val form = MutableStateFlow(FormUi())
     private var q = ""
     private var jenis = "Semua"
@@ -23,6 +24,15 @@ class RuteViewModel : BaseViewModel() {
             repo.list(q, jenis)
                 .onSuccess { list.value = ListUi(loading = false, items = it) }
                 .onFailure { list.value = ListUi(loading = false, error = it.text()) }
+        }
+    }
+
+    fun loadOne(id: Int) {
+        viewModelScope.launch {
+            detail.value = DetailUi(loading = true)
+            repo.get(id)
+                .onSuccess { detail.value = DetailUi(loading = false, data = it) }
+                .onFailure { detail.value = DetailUi(loading = false, error = it.text()) }
         }
     }
 

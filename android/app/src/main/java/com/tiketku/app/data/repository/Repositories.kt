@@ -25,6 +25,7 @@ class AuthRepository(private val api: ApiService, private val tokens: TokenStore
 
 class RuteRepository(private val api: ApiService) {
     suspend fun list(q: String, jenis: String) = safeCall { api.getRute(q.orNull(), jenis.takeIf { it != "Semua" }) }
+    suspend fun get(id: Int) = safeCall { api.getRuteById(id) }
     suspend fun add(req: RuteReq) = safeCall { api.addRute(req) }
     suspend fun update(id: Int, req: RuteReq) = safeCall { api.updateRute(id, req) }
     suspend fun delete(id: Int) = safeCall { api.deleteRute(id) }

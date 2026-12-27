@@ -99,7 +99,7 @@ fun AdminDashboardScreen(user: User, onProfile: () -> Unit) {
 // ------------------------------------------------------------------ Rute
 
 @Composable
-fun RuteAdminScreen() {
+fun RuteAdminScreen(onDetail: (Int) -> Unit = {}) {
     val vm: RuteViewModel = viewModel()
     val ui by vm.list.collectAsState()
     val form by vm.form.collectAsState()
@@ -119,7 +119,7 @@ fun RuteAdminScreen() {
     }) {
         stateItem(ui.loading, ui.error, ui.items.isEmpty(), { vm.load() }, "Rute tidak ditemukan", "Ubah kata kunci atau tambah rute baru.")
         items(ui.items, key = { it.id }) { r ->
-            NeuCard(Modifier.fillMaxWidth()) {
+            NeuCard(Modifier.fillMaxWidth(), onClick = { onDetail(r.id) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBox(vehicleIcon(r.jenis))
                     Spacer(Modifier.width(12.dp))
@@ -148,6 +148,37 @@ fun RuteAdminScreen() {
         }
     }
     deleting?.let { r -> ConfirmDialog("Hapus rute?", "Rute ${r.asal} → ${r.tujuan} (${r.operator}) akan dihapus.", "Hapus", { vm.delete(r.id) }, { deleting = null }) }
+}
+
+/** Detail rute (REQ-RUTE-2). */
+@Composable
+fun RuteDetailScreen(id: Int, onBack: () -> Unit) {
+    val vm: RuteViewModel = viewModel()
+    val ui by vm.detail.collectAsState()
+    val c = LocalNeu.current
+    LaunchedEffect(id) { vm.loadOne(id) }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp)) {
+        ScreenHeader("Detail rute", onBack)
+        StateView(ui.loading, ui.error, ui.data == null, { vm.loadOne(id) }) {
+            ui.data?.let { r ->
+                NeuCard(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBox(vehicleIcon(r.jenis))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(r.operator, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(r.jenis, fontSize = 12.sp, color = c.muted)
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    RouteTrack(r.jenis, r.asal, r.tujuan, "-", "-")
+                    Spacer(Modifier.height(14.dp))
+                    InfoRow("Durasi perjalanan", durasiText(r.durasiMenit))
+                }
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------- Jadwal

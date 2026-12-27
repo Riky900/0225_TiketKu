@@ -13,6 +13,7 @@ interface ApiService {
 
     // --- Rute ---
     @GET("rute") suspend fun getRute(@Query("q") q: String?, @Query("jenis") jenis: String?): List<Rute>
+    @GET("rute/{id}") suspend fun getRuteById(@Path("id") id: Int): Rute
     @POST("rute") suspend fun addRute(@Body body: RuteReq): Rute
     @PUT("rute/{id}") suspend fun updateRute(@Path("id") id: Int, @Body body: RuteReq): Rute
     @DELETE("rute/{id}") suspend fun deleteRute(@Path("id") id: Int): MessageRes

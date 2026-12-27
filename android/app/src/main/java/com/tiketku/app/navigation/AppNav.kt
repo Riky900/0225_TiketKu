@@ -42,6 +42,7 @@ object Routes {
     const val PROFILE = "profile"
     const val A_DASH = "a_dash"
     const val A_RUTE = "a_rute"
+    const val RUTE_DETAIL = "rute/{id}"
     const val A_JADWAL = "a_jadwal"
     const val A_USER = "a_user"
 
@@ -49,6 +50,7 @@ object Routes {
     fun results(asal: String, tujuan: String, tanggal: String, jenis: String, min: String, max: String) =
         "results?asal=${e(asal)}&tujuan=${e(tujuan)}&tanggal=${e(tanggal)}&jenis=${e(jenis)}&min=${e(min)}&max=${e(max)}"
     fun detail(id: Int) = "detail/$id"
+    fun ruteDetail(id: Int) = "rute/$id"
     fun booking(id: Int) = "booking/$id"
     fun order(id: Int) = "order/$id"
     fun fileView(name: String) = "fileview/${e(name)}"
@@ -173,7 +175,10 @@ fun AppNav() {
 
                 // ---------- Admin (REQ-ROLE-2) ----------
                 composable(Routes.A_DASH) { user?.let { AdminDashboardScreen(it) { nav.navigate(Routes.PROFILE) } } }
-                composable(Routes.A_RUTE) { RuteAdminScreen() }
+                composable(Routes.A_RUTE) { RuteAdminScreen(onDetail = { nav.navigate(Routes.ruteDetail(it)) }) }
+                composable(Routes.RUTE_DETAIL, listOf(navArgument("id") { type = NavType.IntType })) { e ->
+                    RuteDetailScreen(e.arguments!!.getInt("id")) { nav.popBackStack() }
+                }
                 composable(Routes.A_JADWAL) { JadwalAdminScreen() }
                 composable(Routes.A_USER) { UserAdminScreen(user?.id ?: -1) }
             }
