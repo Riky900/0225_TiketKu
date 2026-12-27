@@ -160,19 +160,29 @@ fun JadwalAdminScreen() {
     val ruteOptions by vm.ruteOptions.collectAsState()
     val c = LocalNeu.current
     var q by rememberSaveable { mutableStateOf("") }
+    var tanggal by rememberSaveable { mutableStateOf("") }
+    var jenis by rememberSaveable { mutableStateOf("Semua") }
+    var minHarga by rememberSaveable { mutableStateOf("") }
+    var maxHarga by rememberSaveable { mutableStateOf("") }
     var showForm by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Jadwal?>(null) }
     var deleting by remember { mutableStateOf<Jadwal?>(null) }
     LaunchedEffect(Unit) { vm.loadRute() }
-    LaunchedEffect(q) { delay(300); vm.loadAdmin(q) }
+    LaunchedEffect(q, tanggal, jenis, minHarga, maxHarga) { delay(300); vm.loadAdmin(q, tanggal, jenis, minHarga, maxHarga) }
     CollectMessages(vm.message)
 
     ListPage(header = {
         ScreenHeader("Kelola jadwal", actions = { NeuIconButton(Icons.Rounded.Add, { vm.resetForm(); editing = null; showForm = true }, "Tambah jadwal", tint = c.accent) })
         SearchBox(q, { q = it }, "Kota atau operator")
+        NeuChips(listOf("Semua", "Bus", "Kereta"), jenis, { jenis = it })
+        DateField(tanggal, { tanggal = it }, "Tanggal", Modifier.fillMaxWidth(), clearable = true)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            NeuField(minHarga, { minHarga = it.filter(Char::isDigit) }, "Harga min (Rp)", Modifier.weight(1f), keyboard = KeyboardType.Number)
+            NeuField(maxHarga, { maxHarga = it.filter(Char::isDigit) }, "Harga maks (Rp)", Modifier.weight(1f), keyboard = KeyboardType.Number)
+        }
         Spacer(Modifier.height(14.dp))
     }) {
-        stateItem(ui.loading, ui.error, ui.items.isEmpty(), { vm.loadAdmin() }, "Belum ada jadwal", "Tambahkan jadwal baru untuk sebuah rute.")
+        stateItem(ui.loading, ui.error, ui.items.isEmpty(), { vm.loadAdmin(q, tanggal, jenis, minHarga, maxHarga) }, "Belum ada jadwal", "Tambahkan jadwal baru untuk sebuah rute.")
         items(ui.items, key = { it.id }) { j ->
             NeuCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

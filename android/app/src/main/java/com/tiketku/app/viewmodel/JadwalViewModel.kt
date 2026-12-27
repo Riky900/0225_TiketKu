@@ -16,7 +16,6 @@ class JadwalViewModel : BaseViewModel() {
     val detail = MutableStateFlow(DetailUi<Jadwal>())
     val ruteOptions = MutableStateFlow<List<Rute>>(emptyList())
     val form = MutableStateFlow(FormUi())
-    private var lastQuery = ""
 
     /** Pencarian user: asal, tujuan, tanggal, jenis, rentang harga (REQ-JDW-5). */
     fun search(asal: String, tujuan: String, tanggal: String, jenis: String, minHarga: String, maxHarga: String) {
@@ -28,12 +27,23 @@ class JadwalViewModel : BaseViewModel() {
         }
     }
 
-    /** Pencarian admin dengan kata kunci bebas (kota/operator). */
-    fun loadAdmin(q: String = lastQuery) {
-        lastQuery = q
+    /** Pencarian admin dengan filter lengkap. */
+    fun loadAdmin(
+        q: String = "",
+        tanggal: String = "",
+        jenis: String = "Semua",
+        minHarga: String = "",
+        maxHarga: String = "",
+    ) {
         viewModelScope.launch {
             list.value = list.value.copy(loading = true, error = null)
-            repo.search(q = q)
+            repo.search(
+                q = q,
+                tanggal = tanggal,
+                jenis = jenis,
+                minHarga = minHarga.toIntOrNull(),
+                maxHarga = maxHarga.toIntOrNull(),
+            )
                 .onSuccess { list.value = ListUi(loading = false, items = it) }
                 .onFailure { list.value = ListUi(loading = false, error = it.text()) }
         }
