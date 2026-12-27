@@ -57,8 +57,10 @@ class TicketFileStore(context: Context, private val tokens: TokenStore) {
     fun rename(old: String, newName: String): Result<Unit> = runCatching {
         val target = newName.trim().let { if (it.endsWith(".txt")) it else "$it.txt" }
         require(target.removeSuffix(".txt").isNotBlank()) { "Nama file tidak boleh kosong" }
-        require(!safe(target).exists()) { "Nama file sudah dipakai" }
-        check(safe(old).renameTo(safe(target))) { "Gagal mengubah nama" }
+        if (target != old) {
+            require(!safe(target).exists()) { "Nama file sudah dipakai" }
+            check(safe(old).renameTo(safe(target))) { "Gagal mengubah nama" }
+        }
     }.mapError("Gagal mengubah nama file")
 
     /** Delete */
