@@ -147,6 +147,7 @@ fun OrderScreen(id: Int, isAdmin: Boolean, onBack: () -> Unit) {
                 Spacer(Modifier.height(22.dp))
                 if (!isAdmin) when (p.status) {
                     Pesanan.MENUNGGU -> {
+                        PaymentTimer(Modifier.padding(bottom = 16.dp))
                         NeuButton("Bayar (simulasi)", { vm.bayar(p.id) }, Modifier.fillMaxWidth(), primary = true, loading = busy)
                         Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
