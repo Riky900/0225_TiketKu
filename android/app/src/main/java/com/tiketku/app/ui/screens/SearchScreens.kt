@@ -52,7 +52,8 @@ fun HomeScreen(user: User, onSearch: (String, String, String, String, String, St
         NeuCard(Modifier.fillMaxWidth()) {
             Text("Mau ke mana hari ini?", fontWeight = FontWeight.Bold, fontSize = 15.sp)
             NeuChips(listOf("Semua", "Bus", "Kereta"), jenis, { jenis = it })
-            Spacer(Modifier.height(6.dp))
+            PopularCityChips(onCitySelect = { if (asal.isEmpty()) asal = it else tujuan = it })
+            Spacer(Modifier.height(4.dp))
             NeuField(asal, { asal = it }, "Asal", Modifier.fillMaxWidth(), placeholder = "mis. Yogyakarta")
             NeuField(tujuan, { tujuan = it; errTujuan = null }, "Tujuan", Modifier.fillMaxWidth(), errTujuan, placeholder = "mis. Jakarta")
             DateField(tanggal, { tanggal = it }, "Tanggal berangkat", Modifier.fillMaxWidth(), clearable = true)
