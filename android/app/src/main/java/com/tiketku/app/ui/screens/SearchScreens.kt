@@ -79,12 +79,14 @@ fun ResultsScreen(
     val vm: JadwalViewModel = viewModel()
     val ui by vm.list.collectAsState()
     val c = LocalNeu.current
+    var sortOption by rememberSaveable { mutableStateOf("Default") }
     val reload = { vm.search(asal, tujuan, tanggal, jenis.ifEmpty { "Semua" }, min, max) }
     LaunchedEffect(Unit) { reload() }
 
     ListPage(header = {
         ScreenHeader(if (asal.isBlank() && tujuan.isBlank()) "Hasil pencarian" else "${asal.ifBlank { "…" }} → ${tujuan.ifBlank { "…" }}", onBack)
-        Text(listOf(tanggal.ifBlank { "Semua tanggal" }, jenis.ifBlank { "Semua" }).joinToString(" · "), color = c.muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 12.dp))
+        Text(listOf(tanggal.ifBlank { "Semua tanggal" }, jenis.ifBlank { "Semua" }).joinToString(" · "), color = c.muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
+        NeuChips(listOf("Default", "Termurah", "Termahal", "Tercepat"), sortOption, { sortOption = it; vm.sortList(it) })
     }) {
         stateItem(ui.loading, ui.error, ui.items.isEmpty(), { reload() }, "Jadwal tidak ditemukan", "Coba ubah tanggal atau jenis transportasi.")
         items(ui.items, key = { it.id }) { JadwalCard(it) { onDetail(it.id) } }

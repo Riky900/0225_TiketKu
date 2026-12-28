@@ -27,6 +27,20 @@ class JadwalViewModel : BaseViewModel() {
         }
     }
 
+    /** Sortir hasil pencarian berdasarkan opsi: Termurah, Termahal, Tercepat, atau Default. */
+    fun sortList(sortOption: String) {
+        val items = list.value.items
+        if (items.isNotEmpty()) {
+            val sorted = when (sortOption) {
+                "Termurah" -> items.sortedBy { it.harga }
+                "Termahal" -> items.sortedByDescending { it.harga }
+                "Tercepat" -> items.sortedBy { it.durasiMenit }
+                else -> items
+            }
+            list.value = list.value.copy(items = sorted)
+        }
+    }
+
     /** Pencarian admin dengan filter lengkap. */
     fun loadAdmin(
         q: String = "",
