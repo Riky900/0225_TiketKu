@@ -10,6 +10,7 @@ interface ApiService {
     @POST("auth/login") suspend fun login(@Body body: LoginReq): TokenRes
     @POST("auth/refresh") suspend fun refresh(@Body body: RefreshReq): Response<TokenRes>
     @POST("auth/logout") suspend fun logout(@Body body: RefreshReq): MessageRes
+    @POST("auth/change-password") suspend fun changePassword(@Body body: Map<String, String>): MessageRes
 
     // --- Rute ---
     @GET("rute") suspend fun getRute(@Query("q") q: String?, @Query("jenis") jenis: String?): List<Rute>

@@ -21,6 +21,7 @@ class AuthRepository(private val api: ApiService, private val tokens: TokenStore
     }
 
     suspend fun updateProfile(req: ProfileReq) = safeCall { api.updateMe(req).also { tokens.saveUser(it) } }
+    suspend fun changePassword(oldPw: String, newPw: String) = safeCall { api.changePassword(mapOf("old_password" to oldPw, "new_password" to newPw)) }
 }
 
 class RuteRepository(private val api: ApiService) {
