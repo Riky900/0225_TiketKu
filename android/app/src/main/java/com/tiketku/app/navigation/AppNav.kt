@@ -1,6 +1,8 @@
 package com.tiketku.app.navigation
 
+import android.app.Activity
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -10,6 +12,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavType
@@ -108,9 +111,24 @@ fun AppNav() {
 
     val tabs = user?.let { if (it.isAdmin) adminTabs else userTabs }.orEmpty()
     val c = LocalNeu.current
+    val context = LocalContext.current
+    var showExitDialog by remember { mutableStateOf(false) }
+
+    if (route == Routes.HOME || route == Routes.A_DASH) {
+        BackHandler { showExitDialog = true }
+    }
 
     CompositionLocalProvider(LocalToast provides toast) {
         CollectMessages(auth.message)
+        if (showExitDialog) {
+            ConfirmDialog(
+                title = "Keluar aplikasi?",
+                text = "Apakah Anda yakin ingin menutup aplikasi TiketKu?",
+                confirmText = "Keluar",
+                onConfirm = { (context as? Activity)?.finish() },
+                onDismiss = { showExitDialog = false },
+            )
+        }
         Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snack) },
