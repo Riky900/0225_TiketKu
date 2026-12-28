@@ -54,20 +54,6 @@ class AuthViewModel : BaseViewModel() {
         }
     }
 
-    fun changePassword(oldPw: String, newPw: String, onDone: () -> Unit) {
-        val errors = Validators.collect(
-            "old_password" to Validators.required(oldPw, "Password lama"),
-            "new_password" to Validators.password(newPw),
-        )
-        if (errors.isNotEmpty()) { form.value = FormUi(fieldErrors = errors); return }
-        viewModelScope.launch {
-            form.value = FormUi(loading = true)
-            repo.changePassword(oldPw, newPw)
-                .onSuccess { form.value = FormUi(); toast("Password berhasil diubah"); onDone() }
-                .onFailure { form.value = FormUi(error = it.text(), fieldErrors = it.fieldErrors()) }
-        }
-    }
-
     fun logout(onDone: () -> Unit) {
         viewModelScope.launch { repo.logout(); user.value = null; clearForm(); onDone() }
     }

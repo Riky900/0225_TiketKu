@@ -27,7 +27,6 @@ fun ProfileScreen(auth: AuthViewModel, onBack: (() -> Unit)?, onLoggedOut: () ->
     var email by remember(u) { mutableStateOf(u.email) }
     var hp by remember(u) { mutableStateOf(u.noHp) }
     var confirmLogout by remember { mutableStateOf(false) }
-    var showChangePw by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { auth.clearForm() }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp)) {
@@ -46,19 +45,8 @@ fun ProfileScreen(auth: AuthViewModel, onBack: (() -> Unit)?, onLoggedOut: () ->
         NeuField(hp, { hp = it }, "Nomor HP", Modifier.fillMaxWidth(), form.fieldErrors["no_hp"], KeyboardType.Phone)
         form.error?.let { Text(it, color = c.error, fontSize = 12.sp, modifier = Modifier.padding(bottom = 10.dp)) }
         NeuButton("Simpan perubahan", { auth.updateProfile(nama, email, hp) }, Modifier.fillMaxWidth(), primary = true, loading = form.loading)
-        Spacer(Modifier.height(12.dp))
-        NeuButton("Ubah password", { auth.clearForm(); showChangePw = true }, Modifier.fillMaxWidth())
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         NeuButton("Keluar", { confirmLogout = true }, Modifier.fillMaxWidth(), danger = true)
-    }
-    if (showChangePw) {
-        var oldPw by remember { mutableStateOf("") }
-        var newPw by remember { mutableStateOf("") }
-        FormDialog("Ubah password", form.loading, form.error, { showChangePw = false },
-            { auth.changePassword(oldPw, newPw) { showChangePw = false } }) {
-            NeuField(oldPw, { oldPw = it }, "Password saat ini", Modifier.fillMaxWidth(), form.fieldErrors["old_password"], password = true)
-            NeuField(newPw, { newPw = it }, "Password baru", Modifier.fillMaxWidth(), form.fieldErrors["new_password"], password = true, placeholder = "Minimal 8 karakter")
-        }
     }
     if (confirmLogout) ConfirmDialog("Keluar dari akun?", "Anda perlu masuk kembali untuk memesan tiket.", "Keluar", { auth.logout(onLoggedOut) }, { confirmLogout = false })
 }
