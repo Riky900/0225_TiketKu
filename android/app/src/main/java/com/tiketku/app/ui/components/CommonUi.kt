@@ -34,6 +34,7 @@ import com.tiketku.app.data.model.Jadwal
 import com.tiketku.app.ui.theme.LocalNeu
 import com.tiketku.app.ui.theme.neuInset
 import com.tiketku.app.ui.theme.neuRaised
+import com.tiketku.app.util.DateUtils
 import com.tiketku.app.util.durasiText
 import com.tiketku.app.util.rupiah
 import kotlinx.coroutines.flow.Flow
@@ -122,7 +123,7 @@ fun JadwalCard(j: Jadwal, onClick: (() -> Unit)? = null) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(j.operator, fontWeight = FontWeight.Bold)
-                Text("${j.kelas} · ${j.tanggal}", fontSize = 12.sp, color = c.muted)
+                Text("${j.kelas} · ${DateUtils.formatShortIndo(j.tanggal)}", fontSize = 12.sp, color = c.muted)
             }
             Text(
                 if (j.habis) "Habis" else "${j.sisaKursi} kursi",

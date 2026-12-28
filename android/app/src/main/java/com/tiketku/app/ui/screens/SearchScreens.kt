@@ -23,6 +23,7 @@ import com.tiketku.app.data.model.User
 import com.tiketku.app.ui.components.*
 import com.tiketku.app.ui.theme.LocalNeu
 import com.tiketku.app.ui.theme.neuInset
+import com.tiketku.app.util.DateUtils
 import com.tiketku.app.util.rupiah
 import com.tiketku.app.viewmodel.JadwalViewModel
 import com.tiketku.app.viewmodel.PesananViewModel
@@ -106,7 +107,7 @@ fun DetailJadwalScreen(id: Int, onBack: () -> Unit, onBook: (Int) -> Unit) {
                 NeuCard(Modifier.fillMaxWidth()) {
                     InfoRow("Operator", j.operator)
                     InfoRow("Kelas", j.kelas)
-                    InfoRow("Tanggal", j.tanggal)
+                    InfoRow("Tanggal", DateUtils.formatFullIndo(j.tanggal))
                     InfoRow("Harga / orang", rupiah(j.harga))
                     InfoRow("Sisa kursi", if (j.habis) "Habis" else "${j.sisaKursi} dari ${j.kapasitas}")
                 }
