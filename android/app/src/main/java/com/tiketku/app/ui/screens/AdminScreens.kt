@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ConfirmationNumber
+import com.tiketku.app.util.ReportExporter
 import kotlinx.coroutines.delay
 
 @Composable
@@ -63,6 +65,8 @@ fun AdminDashboardScreen(user: User, onProfile: () -> Unit) {
     val vm: UserViewModel = viewModel()
     val ui by vm.stats.collectAsState()
     val c = LocalNeu.current
+    val context = LocalContext.current
+    val toast = LocalToast.current
     LaunchedEffect(Unit) { vm.loadStats() }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 18.dp)) {
@@ -89,6 +93,12 @@ fun AdminDashboardScreen(user: User, onProfile: () -> Unit) {
                     Text("Pendapatan (simulasi)", color = c.muted, fontSize = 12.sp)
                     Text(rupiah(s.pendapatan), color = c.accent, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                 }
+                Spacer(Modifier.height(14.dp))
+                NeuButton("Ekspor ringkasan laporan", {
+                    ReportExporter.exportReport(context, s)
+                        .onSuccess { toast("Laporan diekspor: $it") }
+                        .onFailure { toast("Gagal mengekspor laporan") }
+                }, Modifier.fillMaxWidth())
                 Spacer(Modifier.height(14.dp))
                 Text("Halo, ${user.nama}. Gunakan menu di bawah untuk mengelola rute, jadwal, pengguna, dan pesanan.", color = c.muted, fontSize = 12.5.sp)
             }
