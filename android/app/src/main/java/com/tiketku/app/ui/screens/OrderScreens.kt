@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ConfirmationNumber
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Text
@@ -17,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,6 +27,7 @@ import com.tiketku.app.data.local.TicketFile
 import com.tiketku.app.data.model.Pesanan
 import com.tiketku.app.ui.components.*
 import com.tiketku.app.ui.theme.LocalNeu
+import com.tiketku.app.util.ClipboardUtils
 import com.tiketku.app.util.rupiah
 import com.tiketku.app.viewmodel.PesananViewModel
 import com.tiketku.app.viewmodel.TicketFileViewModel
@@ -94,6 +97,8 @@ fun OrderScreen(id: Int, isAdmin: Boolean, onBack: () -> Unit) {
     val form by vm.form.collectAsState()
     val busy by vm.busy.collectAsState()
     val c = LocalNeu.current
+    val context = LocalContext.current
+    val toast = LocalToast.current
     var confirmCancel by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     LaunchedEffect(id) { vm.loadOne(id) }
@@ -116,7 +121,14 @@ fun OrderScreen(id: Int, isAdmin: Boolean, onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Kode booking", color = c.muted, fontSize = 11.5.sp)
-                            Text(p.kodeBooking, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(p.kodeBooking, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                                Spacer(Modifier.width(8.dp))
+                                NeuIconButton(Icons.Rounded.ContentCopy, {
+                                    ClipboardUtils.copyToClipboard(context, "Kode Booking", p.kodeBooking)
+                                    toast("Kode booking disalin")
+                                }, "Salin Kode", size = 32)
+                            }
                         }
                         StatusBadge(p.status)
                     }
